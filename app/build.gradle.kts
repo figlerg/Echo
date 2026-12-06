@@ -19,20 +19,17 @@ val signingStorePassword: String? = signingValue("KEYSTORE_PASSWORD", "storePass
 val signingAlias: String? = signingValue("KEY_ALIAS", "keyAlias")
 val signingKeyPassword: String? = signingValue("KEY_PASSWORD", "keyPassword") ?: signingStorePassword
 
-// CI signs the APK itself with apksigner when it rotates to the shared key; Gradle leaves it unsigned.
-val unsignedRelease = System.getenv("UNSIGNED_RELEASE") == "true"
-
 android {
-    namespace = "at.gigler.musictheorytrainer"
+    namespace = "io.github.figlerg.echo"
     // The Compose BOM needs at least API 37 to compile against; targetSdk stays at 36.
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "at.gigler.musictheorytrainer"
+        applicationId = "io.github.figlerg.echo"
         minSdk = 26
         targetSdk = 36
-        versionCode = 10
-        versionName = "0.6.2"
+        versionCode = 11
+        versionName = "0.7.0"
     }
 
     signingConfigs {
@@ -51,7 +48,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = if (unsignedRelease) null else signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
     }
 

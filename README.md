@@ -1,6 +1,6 @@
-# Musiktheorie-Trainer
+# Echo
 
-Kleine Android-App zum Üben von Musiktheorie mit Gitarre, Klavier und Blockflöte. Offline, ohne Accounts, ohne Werbung.
+Kleine Android-App (`io.github.figlerg.echo`) zum Üben von Musiktheorie mit Gitarre, Klavier und Blockflöte. Offline, ohne Accounts, ohne Werbung.
 
 - **Griffbrett-Töne:** Ton zu einem Punkt nennen oder alle Stellen eines Tons antippen (Bund 0–12, tiefe E- und A-Saite oder alle 6).
 - **Intervalle:** „Fis + Halbton = ?“, „D − Ganzton = ?“ in drei Schwierigkeitsstufen.
@@ -120,26 +120,24 @@ Ohne eigenen Schlüssel wird die Release-APK mit dem Debug-Schlüssel deines Rec
 
 ### Updates und Signatur
 
-Ein Update installiert sich nur über die bestehende App, wenn beide APKs mit demselben Schlüssel signiert sind. Der Debug-Schlüssel (`~/.android/debug.keystore`) ist aber auf jedem Rechner ein anderer. Wenn du mal auf Windows und mal auf dem Mac baust, schlägt das Update fehl („App nicht installiert“ bzw. `INSTALL_FAILED_UPDATE_INCOMPATIBLE`), und Deinstallieren löscht die Trefferquoten.
-
-Abhilfe: einmal einen eigenen Schlüssel erzeugen und auf beide Rechner kopieren.
-
-```bash
-keytool -genkeypair -v -keystore release.jks -alias mtt -keyalg RSA -keysize 2048 -validity 10000
-```
-
-Dazu `keystore.properties` im Projektordner anlegen (beide Dateien sind per `.gitignore` ausgeschlossen):
+Ein Update installiert sich nur über die bestehende App, wenn beide APKs mit demselben Schlüssel signiert sind. Echo nutzt den gemeinsamen Schlüssel aller Apps des Nutzers (siehe unten). Lokal liest der Build ihn aus `keystore.properties` im Projektordner (per `.gitignore` ausgeschlossen, ebenso der Keystore):
 
 ```properties
-storeFile=release.jks
+storeFile=release.p12
 storePassword=...
-keyAlias=mtt
+keyAlias=...
 keyPassword=...
 ```
 
-Existiert die Datei, signiert `assembleRelease` automatisch damit. Alternativ liest der Build die
-gleichen Werte aus den Umgebungsvariablen `KEYSTORE_FILE`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` und
-`KEY_PASSWORD` — so bekommt die CI den Schlüssel, ohne dass eine Datei im Repo liegt.
+Alternativ liest er die gleichen Werte aus den Umgebungsvariablen `KEYSTORE_FILE`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` und `KEY_PASSWORD`, so macht es die CI. Ohne Schlüssel signiert er mit dem Debug-Schlüssel.
+
+### Umzug von der alten App „Musiktheorie“
+
+Echo hat eine neue App-ID und wird darum als neue App installiert. So kommen Statistik und Einstellungen mit:
+
+1. Die alte App auf 0.6.2 bringen und unter Einstellungen „Daten exportieren“.
+2. Echo installieren und dort unter Einstellungen „Daten importieren“.
+3. Die alte App deinstallieren.
 
 ## Bauen ohne PC (GitHub Actions)
 
@@ -162,13 +160,13 @@ Zwischenstände ohne Release:
 3. In **Eigene Dateien** die ZIP entpacken und die APK darin installieren.
 
 Artefakte werden nach 90 Tagen gelöscht, Releases bleiben. Der Dateiname enthält Version,
-Laufnummer und Commit, z. B. `musiktheorie-0.4.1-r12-a1b2c3d.apk`.
+Laufnummer und Commit, z. B. `echo-0.7.0-r12-a1b2c3d.apk`.
 
 ### Release anlegen
 
 Es reicht, in `app/build.gradle.kts` `versionCode` um 1 zu erhöhen und `versionName` neu zu
 setzen, z. B. `0.5.0`, und das auf irgendeinen Branch zu pushen. Gibt es den Tag `v0.5.0` noch
-nicht, legt der Build nach Tests und Signieren Tag und Release mit `musiktheorie-0.5.0.apk` an.
+nicht, legt der Build nach Tests und Signieren Tag und Release mit `echo-0.7.0.apk` an.
 Ohne neue Version wird nur gebaut. Eine Version mit Bindestrich (`0.5.0-beta1`) wird als
 Vorabversion markiert.
 
@@ -181,37 +179,20 @@ permissions** „Read and write permissions“ wählen.
 
 ### Signierschlüssel als Secret hinterlegen
 
-Ohne Secret signiert die CI mit dem Debug-Schlüssel. Dann lässt sich die APK nicht über eine
-vorhandene Installation legen, und Deinstallieren löscht die Statistik. Damit die CI-APKs echte
-Updates deiner App sind, einmal (an dem Rechner, auf dem `release.jks` liegt):
-
-```bash
-base64 -w0 release.jks > release.jks.b64    # macOS: base64 -i release.jks -o release.jks.b64
-```
-
-Dann im Repo unter **Settings → Secrets and variables → Actions → New repository secret** vier
-Secrets anlegen:
+Alle Apps des Nutzers haben denselben Schlüssel (siehe
+[figlerg/design, integrations](https://github.com/figlerg/design/tree/main/integrations)). Die CI
+erwartet ihn in vier Secrets mit denselben Namen und Werten wie in PushMe, angelegt unter
+**Settings → Secrets and variables → Actions → New repository secret**:
 
 | Name | Inhalt |
 |---|---|
-| `KEYSTORE_BASE64` | der komplette Inhalt von `release.jks.b64` |
-| `STOREPASSWORD` | Passwort des Keystores (`storePassword`) |
-| `KEYALIAS` | Alias des Schlüssels (`keyAlias`), z. B. `mtt` |
-| `KEYPASSWORD` | Passwort des Schlüssels (`keyPassword`) |
+| `SIGNING_KEYSTORE_BASE64` | der Keystore (`.p12`) als Base64, z. B. `base64 -w0 release.p12` |
+| `SIGNING_STORE_PASSWORD` | Passwort des Keystores |
+| `SIGNING_KEY_ALIAS` | Alias des Schlüssels |
+| `SIGNING_KEY_PASSWORD` | Passwort des Schlüssels |
 
-`release.jks.b64` danach löschen. Der Build-Log gibt den SHA-256-Fingerprint des Zertifikats aus:
-stimmt der mit dem deiner installierten App überein, installiert sich die APK als Update.
-
-### Gemeinsamer Schlüssel aller Apps
-
-Alle Apps des Nutzers sollen denselben Schlüssel haben (siehe
-[figlerg/design, integrations](https://github.com/figlerg/design/tree/main/integrations)). Dafür
-kommen vier weitere Secrets dazu, mit denselben Namen und Werten wie in PushMe:
-`SIGNING_KEYSTORE_BASE64`, `SIGNING_STORE_PASSWORD`, `SIGNING_KEY_ALIAS`, `SIGNING_KEY_PASSWORD`.
-Sind sie gesetzt, signiert die CI mit dem alten und dem gemeinsamen Schlüssel plus einem
-Rotationsnachweis (`tools/sign-rotated.sh`). Ab Android 9 gilt dann der gemeinsame Schlüssel, und
-die APK installiert sich trotzdem als Update über die alte Version. Die alten Secrets bleiben
-dafür stehen.
+Ohne sie signiert die CI mit dem Debug-Schlüssel und veröffentlicht nichts. Der Build-Log gibt den
+SHA-256-Fingerprint des Zertifikats aus.
 
 ### Screenshots
 

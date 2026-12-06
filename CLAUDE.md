@@ -1,6 +1,7 @@
 # Notizen für Claude
 
-Android-App „Musiktheorie-Trainer“. `theory/` ist reine Kotlin-Musiklogik ohne Android, mit
+Android-App „Echo“ (`io.github.figlerg.echo`), ein Musiktheorie-Trainer. Bis 0.6.2 hieß sie
+„Musiktheorie“ mit der App-ID `at.gigler.musictheorytrainer`. `theory/` ist reine Kotlin-Musiklogik ohne Android, mit
 Unit-Tests. `app/` ist die Compose-UI mit einer Activity. Der Nutzer arbeitet nur noch vom Handy
 aus, ohne PC.
 
@@ -33,8 +34,10 @@ einzige Quelle.
 - Einen Vertrag dort in derselben Änderung wie den Code ändern. Verträge nie in dieses Repo
   kopieren, nur verlinken.
 - Anfragen an andere Apps kommen in `wishes.md`.
+- Gebaut: Übungstag an PushMe (`data/PushMe.kt`, einmal pro Tag bei der ersten Antwort), Vertrag
+  [`done-to-pushme.md`](https://github.com/figlerg/design/blob/main/integrations/done-to-pushme.md).
 - Was diese App anbieten könnte:
-  [`integrations/offers/music-theory.md`](https://github.com/figlerg/design/blob/main/integrations/offers/music-theory.md).
+  [`integrations/offers/echo.md`](https://github.com/figlerg/design/blob/main/integrations/offers/echo.md).
 
 ## Falle
 
@@ -58,16 +61,13 @@ falsch gewertet (siehe Commit 636fec9).
 1. In `app/build.gradle.kts` `versionCode` um 1 erhöhen und `versionName` neu setzen.
 2. Auf den Arbeits-Branch pushen. Tags darf die Sitzung nicht pushen, das ist auch nicht nötig.
 3. Die CI baut, testet und signiert. Ist `v<versionName>` neu, legt sie Tag und Release mit
-   `musiktheorie-<versionName>.apk` an.
+   `echo-<versionName>.apk` an.
 4. Mit den GitHub-Tools prüfen, ob der Release entstanden ist, und dem Nutzer den Link
    `https://github.com/figlerg/MusicTheoryTrainer/releases/tag/v<versionName>` schicken.
 
-Signier-Secrets im Repo: `KEYSTORE_BASE64`, `STOREPASSWORD`, `KEYALIAS`, `KEYPASSWORD` (der eigene,
-alte Schlüssel). Ohne sie signiert die CI mit dem Debug-Schlüssel und veröffentlicht nichts.
-
-Alle Apps des Nutzers sollen mit einem gemeinsamen Schlüssel signiert sein (Kanäle mit
-`signature`-Berechtigungen hängen daran). Sind zusätzlich `SIGNING_KEYSTORE_BASE64`,
-`SIGNING_STORE_PASSWORD`, `SIGNING_KEY_ALIAS`, `SIGNING_KEY_PASSWORD` gesetzt (dieselben Werte wie in
-PushMe), baut Gradle unsigniert und `tools/sign-rotated.sh` signiert mit beiden Schlüsseln und einem
-Rotationsnachweis alt zu neu. So bleibt jede Version ein Update der installierten App. Die alten
-Secrets müssen dafür dauerhaft bleiben.
+Echo ist mit dem gemeinsamen Schlüssel aller Apps des Nutzers signiert (Kanäle mit
+`signature`-Berechtigungen hängen daran). Secrets im Repo, dieselben Namen und Werte wie in PushMe:
+`SIGNING_KEYSTORE_BASE64`, `SIGNING_STORE_PASSWORD`, `SIGNING_KEY_ALIAS`, `SIGNING_KEY_PASSWORD`.
+Ohne sie signiert die CI mit dem Debug-Schlüssel und veröffentlicht nichts. Die alten Secrets
+`KEYSTORE_BASE64`, `STOREPASSWORD`, `KEYALIAS`, `KEYPASSWORD` gehörten zur alten App-ID und werden
+nicht mehr gebraucht.

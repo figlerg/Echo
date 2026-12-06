@@ -19,9 +19,9 @@ import time
 import xml.etree.ElementTree as ElementTree
 from pathlib import Path
 
-PACKAGE = "at.gigler.musictheorytrainer"
+PACKAGE = "io.github.figlerg.echo"
 ACTIVITY = f"{PACKAGE}/.MainActivity"
-EXERCISE_KT = Path("app/src/main/kotlin/at/gigler/musictheorytrainer/data/Exercise.kt")
+EXERCISE_KT = Path("app/src/main/kotlin/io/github/figlerg/echo/data/Exercise.kt")
 STRUDEL_MD = Path("app/src/main/assets/strudel.md")
 STRUDEL_LABEL = "Strudel"
 SETTINGS_LABEL = "Einstellungen und Statistik"
