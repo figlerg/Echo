@@ -8,12 +8,18 @@ local.properties
 keystore.properties
 *.jks
 *.keystore
+*.p12
 
 # IDEs
 .idea/
 *.iml
 .vscode/
 .fleet/
+
+# Tooling
+node_modules/
+__pycache__/
+screenshots/
 
 # OS
 .DS_Store

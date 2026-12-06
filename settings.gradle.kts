@@ -20,5 +20,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "MusicTheoryTrainer"
+rootProject.name = "Echo"
 include(":theory", ":app")
