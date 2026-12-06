@@ -22,6 +22,7 @@ import at.gigler.musictheorytrainer.BuildConfig
 import at.gigler.musictheorytrainer.audio.Sound
 import at.gigler.musictheorytrainer.audio.TonePlayer
 import at.gigler.musictheorytrainer.data.AppStore
+import at.gigler.musictheorytrainer.data.BackupFiles
 import at.gigler.musictheorytrainer.data.Category
 import at.gigler.musictheorytrainer.data.Exercise
 import at.gigler.musictheorytrainer.data.PracticeEntry
@@ -59,6 +60,7 @@ fun App(store: AppStore, player: TonePlayer) {
     val periodStart by store.periodStart.collectAsState(initial = 0L)
     val context = LocalContext.current
     val log = remember(context) { PracticeLog(File(context.filesDir, "practice-log.tsv")) }
+    val backup = remember(context) { BackupFiles(context, store, log) }
     val scope = rememberCoroutineScope()
     var screen by rememberSaveable { mutableStateOf<String?>(null) }
 
@@ -110,6 +112,7 @@ fun App(store: AppStore, player: TonePlayer) {
                         settings = current,
                         onChange = update,
                         onStats = { screen = STATS_SCREEN },
+                        backup = backup,
                         onBack = up,
                     )
 

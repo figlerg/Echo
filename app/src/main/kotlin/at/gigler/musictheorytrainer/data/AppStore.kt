@@ -3,7 +3,9 @@ package at.gigler.musictheorytrainer.data
 import android.content.Context
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.doublePreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -19,6 +21,7 @@ import at.gigler.musictheorytrainer.theory.RecorderSystem
 import at.gigler.musictheorytrainer.theory.RhythmLevel
 import at.gigler.musictheorytrainer.theory.StaffRange
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 enum class InputMode { TEXT, KEYS, GUITAR, RECORDER }
@@ -142,6 +145,36 @@ class AppStore(context: Context) {
                 prefs.remove(totalKey(it))
             }
             prefs[PERIOD_START] = System.currentTimeMillis()
+        }
+    }
+
+    /** Every stored value with its type, for a backup. */
+    suspend fun exportPrefs(): List<BackupPref> = dataStore.data.first().asMap().mapNotNull { (key, value) ->
+        val type = when (value) {
+            is Int -> "int"
+            is Long -> "long"
+            is Boolean -> "bool"
+            is Float -> "float"
+            is Double -> "double"
+            is String -> "string"
+            else -> return@mapNotNull null
+        }
+        BackupPref(type, key.name, value.toString())
+    }
+
+    /** Writes backed up values over the current ones; values that do not parse are skipped. */
+    suspend fun importPrefs(prefs: List<BackupPref>) {
+        dataStore.edit { store ->
+            for (pref in prefs) {
+                when (pref.type) {
+                    "int" -> pref.value.toIntOrNull()?.let { store[intPreferencesKey(pref.name)] = it }
+                    "long" -> pref.value.toLongOrNull()?.let { store[longPreferencesKey(pref.name)] = it }
+                    "bool" -> pref.value.toBooleanStrictOrNull()?.let { store[booleanPreferencesKey(pref.name)] = it }
+                    "float" -> pref.value.toFloatOrNull()?.let { store[floatPreferencesKey(pref.name)] = it }
+                    "double" -> pref.value.toDoubleOrNull()?.let { store[doublePreferencesKey(pref.name)] = it }
+                    "string" -> store[stringPreferencesKey(pref.name)] = pref.value
+                }
+            }
         }
     }
 

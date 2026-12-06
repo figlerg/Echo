@@ -52,6 +52,19 @@ class PracticeLog(private val file: File) {
         Unit
     }
 
+    /** The raw lines, for backups. */
+    suspend fun lines(): List<String> = withContext(Dispatchers.IO) {
+        if (!file.exists()) return@withContext emptyList()
+        runCatching { file.readLines().filter { it.isNotBlank() } }.getOrDefault(emptyList())
+    }
+
+    /** Appends already encoded lines, for restoring a backup. Returns how many were added. */
+    suspend fun add(lines: List<String>): Int = withContext(Dispatchers.IO) {
+        if (lines.isEmpty()) return@withContext 0
+        mutex.withLock { file.appendText(lines.joinToString("\n", postfix = "\n")) }
+        lines.size
+    }
+
     suspend fun entries(): List<PracticeEntry> = withContext(Dispatchers.IO) {
         if (!file.exists()) return@withContext emptyList()
         runCatching { file.readLines().mapNotNull(PracticeEntry::decode) }.getOrDefault(emptyList())

@@ -16,6 +16,8 @@ Eingabe per Text, Klaviertasten oder Gitarrengriffbrett (Bund 0–5), beim Noten
 
 Deutsche Notation (H, B = Bb) ist Standard, englische lässt sich in den Einstellungen wählen. Enharmonische Verwechslungen gelten als richtig.
 
+Unter Einstellungen lassen sich alle Daten (Einstellungen, Zähler, Bestwerte, Übungs-Log) als Textdatei exportieren und wieder importieren. Beim Import werden Einstellungen und Zähler ersetzt, das Log wird ergänzt.
+
 ## Aufbau
 
 | Modul | Inhalt |
