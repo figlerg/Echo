@@ -63,7 +63,7 @@ falsch gewertet (siehe Commit 636fec9).
 3. Die CI baut, testet und signiert. Ist `v<versionName>` neu, legt sie Tag und Release mit
    `echo-<versionName>.apk` an.
 4. Mit den GitHub-Tools prüfen, ob der Release entstanden ist, und dem Nutzer den Link
-   `https://github.com/figlerg/MusicTheoryTrainer/releases/tag/v<versionName>` schicken.
+   `https://github.com/figlerg/Echo/releases/tag/v<versionName>` schicken.
 
 Echo ist mit dem gemeinsamen Schlüssel aller Apps des Nutzers signiert (Kanäle mit
 `signature`-Berechtigungen hängen daran). Secrets im Repo, dieselben Namen und Werte wie in PushMe:
